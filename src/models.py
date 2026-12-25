@@ -17,6 +17,9 @@ _YAML_BOOL_TO_PROVINCE = {
 }
 
 
+_PROVINCES = {"AB", "BC", "MB", "NB", "NL", "NS", "NT", "NU", "ON", "PE", "QC", "SK", "YT"}
+
+
 def _fix_yaml_province(value: object) -> str:
     """Convert a YAML-parsed province value to a string.
 
@@ -139,10 +142,13 @@ def load_clinic(path: str) -> ClinicConfig:
         data = yaml.safe_load(fh)
 
     modules = data.get("modules", [])
+    province = _fix_yaml_province(data["province"])
+    if province not in _PROVINCES:
+        raise ValueError(f"{path}: province must be a code such as AB, got {province!r}")
 
     return ClinicConfig(
         name=data["name"],
-        province=_fix_yaml_province(data["province"]),
+        province=province,
         clinic_type=data["clinic_type"],
         provider_count=data.get("provider_count", 1),
         providers=data.get("providers", []),
@@ -167,6 +173,12 @@ def load_feature(path: str) -> FeatureChange:
 
     changes: list[Change] = []
     for entry in data.get("changes", []):
+        provinces = _normalize_province_list(entry.get("affects_provinces"))
+        if not provinces or not set(provinces) <= _PROVINCES | {"all"}:
+            raise ValueError(
+                f"{path}: affects_provinces must be 'all' or province codes "
+                f"such as [AB, BC], got {entry['affects_provinces']!r}"
+            )
         changes.append(
             Change(
                 dimension=entry["dimension"],
@@ -175,7 +187,7 @@ def load_feature(path: str) -> FeatureChange:
                 description=entry.get("description", ""),
                 old_value=entry.get("old_value"),
                 new_value=entry.get("new_value"),
-                affects_provinces=_normalize_province_list(entry.get("affects_provinces")),
+                affects_provinces=provinces,
                 requires_modules=entry.get("requires_modules", []),
                 requires_integrations=entry.get("requires_integrations", []),
                 breaks_templates=entry.get("breaks_templates", []),

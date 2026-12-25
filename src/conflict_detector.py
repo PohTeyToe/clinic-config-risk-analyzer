@@ -74,7 +74,7 @@ def check_missing_integration(
 ) -> list[Conflict]:
     """Flag when a change requires integrations the clinic does not have."""
     conflicts: list[Conflict] = []
-    if not change.requires_integrations:
+    if not change.requires_integrations or not _applies_here(clinic, change):
         return conflicts
 
     missing = [i for i in change.requires_integrations if i not in clinic.integrations]
@@ -111,7 +111,7 @@ def check_module_dependency(
 ) -> list[Conflict]:
     """Flag when a change requires modules the clinic does not have."""
     conflicts: list[Conflict] = []
-    if not change.requires_modules:
+    if not change.requires_modules or not _applies_here(clinic, change):
         return conflicts
 
     missing = [m for m in change.requires_modules if m not in clinic.modules]
@@ -345,6 +345,18 @@ def check_billing_incompatibility(
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+
+def _applies_here(clinic: ClinicConfig, change: Change) -> bool:
+    """Return True if the clinic needs the modules and integrations a change requires.
+
+    That is every clinic in the change's provinces, plus any clinic elsewhere
+    that already uses the integration being changed.
+    """
+    provinces = change.affects_provinces
+    if "all" in provinces or clinic.province in provinces:
+        return True
+    return change.dimension == "integrations" and change.field in clinic.integrations
 
 
 def _clinic_uses_dimension(clinic: ClinicConfig, change: Change) -> bool:
