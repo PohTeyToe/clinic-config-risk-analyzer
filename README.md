@@ -74,16 +74,16 @@ Version: 1.0
 Changes: 8
 
 Clinics affected: 15
-Total conflicts:  136 (breaking: 76, behavioral: 56, cosmetic: 4)
+Total conflicts:  101 (breaking: 41, behavioral: 56, cosmetic: 4)
 
 ----------------------------------------------------------------------
 | Clinic                          | Province | Breaking | Behavioral |
 ----------------------------------------------------------------------
-| Calgary Specialist Centre       | AB       | 7        | 3          |
-| Solo NP Rural Clinic            | AB       | 7        | 5          |
-| Edmonton Family Medical Clinic  | AB       | 6        | 2          |
-| Kelowna Walk-In Clinic          | BC       | 6        | 7          |
-| Mountain View Family Practice   | AB       | 6        | 1          |
+| Burnaby Family Medical Centre   | BC       | 2        | 2          |
+| Calgary Specialist Centre       | AB       | 4        | 3          |
+| Edmonton Family Medical Clinic  | AB       | 4        | 2          |
+| Grande Prairie Family Clinic    | AB       | 4        | 3          |
+| Kelowna Walk-In Clinic          | BC       | 3        | 7          |
 | ...                             |          |          |            |
 ----------------------------------------------------------------------
 
@@ -97,22 +97,23 @@ Cohorts: 4
 ----------------------------------------------------------------------
 | Clinic                          | Risk Score | Cohort               |
 ----------------------------------------------------------------------
-| Ottawa Walk-In Centre           | 51.0       | Cohort 1: Low Risk   |
-| Red Deer Solo Practice          | 59.5       | Cohort 1: Low Risk   |
-| Pacific Walk-In Clinic          | 61.5       | Cohort 1: Low Risk   |
-| Toronto Family Health Centre    | 62.5       | Cohort 1: Low Risk   |
+| Red Deer Solo Practice          | 29.5       | Cohort 1: Low Risk   |
+| Ottawa Walk-In Centre           | 31.0       | Cohort 1: Low Risk   |
+| Pacific Walk-In Clinic          | 41.5       | Cohort 1: Low Risk   |
+| Toronto Family Health Centre    | 42.5       | Cohort 1: Low Risk   |
 | ...                             |            |                      |
-| Calgary Specialist Centre       | 105.5      | Cohort 4: Critical   |
+| Calgary Specialist Centre       | 75.5       | Cohort 4: Critical   |
+| ...                             |            |                      |
 ----------------------------------------------------------------------
 
 Cohort 1: Low Risk
   Gate: Zero critical bugs for 48 hours
   Test Cases:
-    1. Smoke test for Ottawa Walk-In Centre
-       Verify core workflows at Ottawa Walk-In Centre (ON, walk_in).
-    2. Breaking change validation - Ottawa Walk-In Centre
-       Validate breaking change in 'integrations': Clinic uses
-       province-specific integration 'prescribeit' which is modified.
+    1. Smoke test for Red Deer Solo Practice
+       Verify core workflows at Red Deer Solo Practice (AB, solo).
+    2. Breaking change validation - Red Deer Solo Practice
+       Validate breaking change in 'billing': Billing type 'ab_health'
+       is being modified; clinic uses this billing type.
 ```
 
 ## Adding Clinic Profiles
