@@ -47,24 +47,8 @@ def check_province_mismatch(
         )
         return conflicts
 
-    # Province matches -- check if the change affects province-specific
-    # billing or integrations that the clinic actually uses.
-    if change.dimension == "billing" and change.field and change.field in clinic.billing:
-        conflicts.append(
-            Conflict(
-                clinic_name=clinic.name,
-                clinic_file=clinic.file_name,
-                change_description=change.description,
-                conflict_type="breaking",
-                severity_score=10,
-                reason=(
-                    f"Clinic uses province-specific billing type "
-                    f"'{change.field}' which is modified by this change."
-                ),
-                affected_dimension=change.dimension,
-            )
-        )
-
+    # Province matches -- check if the change affects a province-specific
+    # integration that the clinic actually uses. Billing has its own check.
     if change.dimension == "integrations" and change.field and change.field in clinic.integrations:
         conflicts.append(
             Conflict(
@@ -306,7 +290,7 @@ def check_billing_incompatibility(
                 affected_dimension=change.dimension,
             )
         )
-    elif change.change_type in ("modify", "rename"):
+    elif change.change_type != "add":
         conflicts.append(
             Conflict(
                 clinic_name=clinic.name,
