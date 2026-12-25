@@ -159,7 +159,10 @@ def check_module_dependency(
                 change_description=change.description,
                 conflict_type="behavioral",
                 severity_score=3,
-                reason=(f"Clinic lacks module(s) {missing}; this change will not take effect."),
+                reason=(
+                    f"Clinic lacks module(s) {missing}; this change should not apply "
+                    f"unless it makes them mandatory."
+                ),
                 affected_dimension=change.dimension,
             )
         )
@@ -363,6 +366,11 @@ def check_billing_incompatibility(
 def _clinic_uses_dimension(clinic: ClinicConfig, change: Change) -> bool:
     """Return True if the clinic actively uses the dimension affected by the change."""
     dim = change.dimension
+    # Every clinic has roles, scheduling and templates. A change to them only
+    # matters if the clinic has at least one of the modules it is for.
+    has_product = not change.requires_modules or any(
+        m in clinic.modules for m in change.requires_modules
+    )
     if dim == "billing":
         return bool(change.field and change.field in clinic.billing)
     if dim == "integrations":
@@ -374,11 +382,11 @@ def _clinic_uses_dimension(clinic: ClinicConfig, change: Change) -> bool:
     if dim == "autochart_settings":
         return "autochart" in clinic.modules
     if dim == "role_permissions":
-        return bool(clinic.role_permissions)
+        return has_product and bool(clinic.role_permissions)
     if dim == "scheduling":
-        return bool(clinic.scheduling)
+        return has_product and bool(clinic.scheduling)
     if dim == "templates":
-        return bool(clinic.templates)
+        return has_product and bool(clinic.templates)
     return False
 
 
